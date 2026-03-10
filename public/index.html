@@ -37,7 +37,6 @@
                         Open
                     </button>
                     <input type="file" id="fileInput" accept=".csv" style="display:none" />
-
                     <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -49,7 +48,7 @@
                 </div>
             </div>
 
-            <!-- Color mode selector -->
+            <!-- Color mode selector (map track coloring only) -->
             <div class="color-mode-section">
                 <label class="section-label">Color Track By</label>
                 <div class="color-mode-tabs" id="colorModeTabs">
@@ -76,10 +75,8 @@
             </div>
         </aside>
 
-        <!-- Map / 3D area -->
+        <!-- Map area -->
         <main class="map-container" id="mapContainer">
-
-            <!-- 2D Leaflet map -->
             <div id="map"></div>
 
             <!-- Stats panel -->
@@ -140,7 +137,7 @@
                     Show on Map
                 </button>
 
-                <!-- Telemetry charts -->
+                <!-- Chart — scoped to its own container with unique id -->
                 <div class="charts-section">
                     <div class="chart-tabs" id="chartTabs">
                         <button class="chart-tab active" data-chart="speed">Speed</button>
@@ -152,7 +149,7 @@
                 </div>
             </div>
 
-            <!-- Hover tooltip (2D only) -->
+            <!-- Hover tooltip -->
             <div class="map-tooltip" id="mapTooltip" style="display:none;">
                 <div class="tooltip-row"><span>🛰 GPS</span><span id="ttGPS">—</span></div>
                 <div class="tooltip-row"><span>⚡ Speed</span><span id="ttSpd">—</span></div>

@@ -358,7 +358,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('openFileBtn').addEventListener('click', openLocalFile);
-    document.getElementById('viewToggleBtn').addEventListener('click', toggle3D);
 
     document.getElementById('fileInput').addEventListener('change', e => {
         const file = e.target.files[0]; if (!file) return;
