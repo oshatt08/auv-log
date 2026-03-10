@@ -19,6 +19,7 @@ let flightPoints = [];
 let chartInstance = null;
 let currentChartType = 'speed';
 let hoverRafPending = false;
+let is3D = false;
 
 // ── Gradient ──────────────────────────────────────────────────────────────────
 const GRAD = [[59, 130, 246], [6, 182, 212], [16, 185, 129], [234, 179, 8], [249, 115, 22], [239, 68, 68]];
@@ -358,6 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('openFileBtn').addEventListener('click', openLocalFile);
+    document.getElementById('viewToggleBtn').addEventListener('click', toggle3D);
 
     document.getElementById('fileInput').addEventListener('change', e => {
         const file = e.target.files[0]; if (!file) return;
@@ -378,7 +380,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('colorModeTabs').querySelectorAll('button').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             currentColorMode = btn.dataset.mode;
-            if (flightPoints.length) redrawCanvas();
+            if (is3D && flightData && flightPoints.length) draw3D(flightData);
+            else if (flightPoints.length) redrawCanvas();
         });
     });
 
@@ -412,3 +415,131 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // NO loadLogList() — user opens files manually
 });
+
+// ── 3D View ───────────────────────────────────────────────────────────────────
+function toggle3D() {
+    is3D = !is3D;
+    const mapEl = document.getElementById('map');
+    const view3dEl = document.getElementById('view3d');
+    const btn = document.getElementById('viewToggleBtn');
+    const tooltip = document.getElementById('mapTooltip');
+
+    if (is3D) {
+        mapEl.style.display = 'none';
+        view3dEl.style.display = 'block';
+        tooltip.style.display = 'none';
+        btn.classList.add('active');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="12" y1="3" x2="12" y2="21"/></svg> 2D`;
+        if (flightData && flightPoints.length) draw3D(flightData);
+    } else {
+        view3dEl.style.display = 'none';
+        mapEl.style.display = 'block';
+        btn.classList.remove('active');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> 3D`;
+        setTimeout(() => map.invalidateSize(), 50);
+        if (flightPoints.length) redrawCanvas();
+    }
+}
+
+function draw3D(data) {
+    const pts = data.points;
+    if (!pts || !pts.length) return;
+
+    const values = pts.map(getColorVal);
+    const mn = Math.min(...values), mx = Math.max(...values);
+
+    // Build per-segment colors as hex strings for Plotly
+    const colors = values.map(v => {
+        if (currentColorMode === 'battery') {
+            return plotlyColor(1 - (mn === mx ? .5 : (v - mn) / (mx - mn)));
+        }
+        return plotlyColor(mn === mx ? .5 : (v - mn) / (mx - mn));
+    });
+
+    const trace = {
+        type: 'scatter3d',
+        mode: 'lines',
+        x: pts.map(p => p.lon),
+        y: pts.map(p => p.lat),
+        z: pts.map(p => p.alt),
+        line: {
+            color: colors,
+            width: 5,
+            colorscale: 'Jet',
+        },
+        hovertemplate:
+            '<b>Alt:</b> %{z:.1f} m<br>' +
+            '<b>Lat:</b> %{y:.5f}<br>' +
+            '<b>Lon:</b> %{x:.5f}<extra></extra>',
+    };
+
+    // Start marker
+    const startPt = pts[0], endPt = pts[pts.length - 1];
+    const markers = {
+        type: 'scatter3d',
+        mode: 'markers+text',
+        x: [startPt.lon, endPt.lon],
+        y: [startPt.lat, endPt.lat],
+        z: [startPt.alt, endPt.alt],
+        text: ['🛫', '🛬'],
+        textposition: 'top center',
+        marker: { size: 6, color: ['#10b981', '#ef4444'], symbol: 'circle' },
+        hoverinfo: 'skip',
+    };
+
+    const layout = {
+        paper_bgcolor: '#0a0e1a',
+        plot_bgcolor: '#0a0e1a',
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        scene: {
+            bgcolor: '#0a0e1a',
+            xaxis: {
+                title: { text: 'Longitude', font: { color: '#64748b', size: 10 } },
+                gridcolor: 'rgba(255,255,255,0.06)',
+                zerolinecolor: 'rgba(255,255,255,0.1)',
+                tickfont: { color: '#475569', size: 9 },
+                backgroundcolor: '#111827',
+            },
+            yaxis: {
+                title: { text: 'Latitude', font: { color: '#64748b', size: 10 } },
+                gridcolor: 'rgba(255,255,255,0.06)',
+                zerolinecolor: 'rgba(255,255,255,0.1)',
+                tickfont: { color: '#475569', size: 9 },
+                backgroundcolor: '#111827',
+            },
+            zaxis: {
+                title: { text: 'Altitude (m)', font: { color: '#64748b', size: 10 } },
+                gridcolor: 'rgba(255,255,255,0.06)',
+                zerolinecolor: 'rgba(255,255,255,0.1)',
+                tickfont: { color: '#475569', size: 9 },
+                backgroundcolor: '#0a0e1a',
+            },
+            camera: {
+                eye: { x: 1.5, y: -1.5, z: 0.8 },
+            },
+        },
+        showlegend: false,
+        font: { family: 'Inter, sans-serif', color: '#94a3b8' },
+    };
+
+    const config = {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['toImage', 'sendDataToCloud'],
+        displaylogo: false,
+    };
+
+    Plotly.react('view3d', [trace, markers], layout, config);
+}
+
+// Convert 0-1 gradient value to hex color string for Plotly
+function plotlyColor(t) {
+    const GRAD = [[59, 130, 246], [6, 182, 212], [16, 185, 129], [234, 179, 8], [249, 115, 22], [239, 68, 68]];
+    t = Math.max(0, Math.min(1, t));
+    const n = GRAD.length - 1, i = Math.min(t * n | 0, n - 1), f = t * n - i;
+    const a = GRAD[i], b = GRAD[i + 1];
+    const r = (a[0] + (b[0] - a[0]) * f) | 0;
+    const g = (a[1] + (b[1] - a[1]) * f) | 0;
+    const bv = (a[2] + (b[2] - a[2]) * f) | 0;
+    return `rgb(${r},${g},${bv})`;
+}

@@ -37,6 +37,18 @@
                         Open
                     </button>
                     <input type="file" id="fileInput" accept=".csv" style="display:none" />
+
+                    <!-- 2D / 3D view toggle -->
+                    <button class="view-toggle-btn" id="viewToggleBtn" title="Switch to 3D view">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                            <path d="M2 17l10 5 10-5" />
+                            <path d="M2 12l10 5 10-5" />
+                        </svg>
+                        3D
+                    </button>
+
                     <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -48,7 +60,7 @@
                 </div>
             </div>
 
-            <!-- Color mode selector (map track coloring only) -->
+            <!-- Color mode selector -->
             <div class="color-mode-section">
                 <label class="section-label">Color Track By</label>
                 <div class="color-mode-tabs" id="colorModeTabs">
@@ -75,9 +87,14 @@
             </div>
         </aside>
 
-        <!-- Map area -->
+        <!-- Map / 3D area -->
         <main class="map-container" id="mapContainer">
+
+            <!-- 2D Leaflet map -->
             <div id="map"></div>
+
+            <!-- 3D Plotly view (hidden by default) -->
+            <div id="view3d" style="display:none;width:100%;height:100%;background:#0a0e1a;"></div>
 
             <!-- Stats panel -->
             <div class="stats-panel" id="statsPanel" style="display:none;">
@@ -137,7 +154,7 @@
                     Show on Map
                 </button>
 
-                <!-- Chart — scoped to its own container with unique id -->
+                <!-- Telemetry charts -->
                 <div class="charts-section">
                     <div class="chart-tabs" id="chartTabs">
                         <button class="chart-tab active" data-chart="speed">Speed</button>
@@ -149,7 +166,7 @@
                 </div>
             </div>
 
-            <!-- Hover tooltip -->
+            <!-- Hover tooltip (2D only) -->
             <div class="map-tooltip" id="mapTooltip" style="display:none;">
                 <div class="tooltip-row"><span>🛰 GPS</span><span id="ttGPS">—</span></div>
                 <div class="tooltip-row"><span>⚡ Speed</span><span id="ttSpd">—</span></div>
@@ -172,6 +189,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-gl3d-2.30.0.min.js"></script>
     <script src="app.js"></script>
 </body>
 
