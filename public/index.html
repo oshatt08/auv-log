@@ -94,7 +94,11 @@
             <div id="map"></div>
 
             <!-- 3D Plotly view (hidden by default) -->
-            <div id="view3d" style="display:none;width:100%;height:100%;background:#0a0e1a;"></div>
+            <div id="view3d" style="display:none;position:absolute;inset:0;background:#0a0e1a;">
+                <div id="view3dMsg"
+                    style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#475569;font-family:Inter,sans-serif;font-size:14px;">
+                    Loading 3D…</div>
+            </div>
 
             <!-- Stats panel -->
             <div class="stats-panel" id="statsPanel" style="display:none;">
@@ -189,7 +193,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.plot.ly/plotly-gl3d-2.30.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@2.30.0/plotly.min.js"></script>
     <script src="app.js"></script>
 </body>
 

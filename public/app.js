@@ -529,8 +529,22 @@ function draw3D(data) {
         displaylogo: false,
     };
 
-    Plotly.react('view3d', [trace, markers], layout, config);
+    const msg = document.getElementById('view3dMsg');
+
+    if (typeof Plotly === 'undefined') {
+        if (msg) { msg.textContent = '⚠ Plotly failed to load — check your internet connection and reload.'; msg.style.color = '#ef4444'; }
+        return;
+    }
+
+    try {
+        Plotly.react('view3d', [trace, markers], layout, config);
+        if (msg) msg.style.display = 'none';   // hide loading message once rendered
+    } catch (err) {
+        console.error('Plotly 3D render error:', err);
+        if (msg) { msg.textContent = '⚠ 3D render failed: ' + err.message; msg.style.color = '#ef4444'; }
+    }
 }
+
 
 // Convert 0-1 gradient value to hex color string for Plotly
 function plotlyColor(t) {
