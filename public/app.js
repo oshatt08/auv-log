@@ -430,14 +430,14 @@ function toggle3D() {
         tooltip.style.display = 'none';
         btn.classList.add('active');
         btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="12" y1="3" x2="12" y2="21"/></svg> 2D`;
-        if (flightData && flightPoints.length) draw3D(flightData);
+        // Defer draw until the div is visible and has a measured size
+        if (flightData) setTimeout(() => draw3D(flightData), 50);
     } else {
         view3dEl.style.display = 'none';
         mapEl.style.display = 'block';
         btn.classList.remove('active');
         btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> 3D`;
-        setTimeout(() => map.invalidateSize(), 50);
-        if (flightPoints.length) redrawCanvas();
+        setTimeout(() => { map.invalidateSize(); if (flightPoints.length) redrawCanvas(); }, 50);
     }
 }
 
