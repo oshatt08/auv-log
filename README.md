@@ -116,7 +116,9 @@ Expected columns (not all are mandatory, missing ones are skipped):
 
 ## 📸 Screenshots
 
-> Load → Stats → Show on Map → hover to inspect every point.
+![App overview](screenshots/screenshot-app.png)
+
+![Stats and track](screenshots/screenshot-data.png)
 
 ---
 
