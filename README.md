@@ -40,6 +40,31 @@ npm start
 
 Then open **http://localhost:3456** in your browser.
 
+### 🐳 Run with Docker (recommended)
+
+```bash
+# Clone the repo
+git clone https://gitea.xaviercat.com/guy/auv-log-analyzer.git
+cd auv-log-analyzer
+
+# Start (builds image automatically on first run)
+docker compose up -d
+```
+
+Then open **http://localhost:3456** in your browser.
+
+To **stop** it:
+```bash
+docker compose down
+```
+
+> **Note:** By default the container expects logs at `/disks/t1/logs` on the host.
+> Edit the `volumes:` section in `docker-compose.yml` to point to wherever your log files live:
+> ```yaml
+> volumes:
+>   - /your/path/to/logs:/logs:ro
+> ```
+
 ---
 
 ## 📂 How to use

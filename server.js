@@ -5,7 +5,7 @@ const readline = require('readline');
 
 const app = express();
 const PORT = 3456;
-const LOGS_DIR = '/disks/t1/logs';
+const LOGS_DIR = process.env.LOGS_DIR || '/disks/t1/logs';
 
 const MAX_MAP_POINTS = 600;   // points drawn on map (low = fast browser)
 const MAX_CHART_POINTS = 300;   // points in telemetry charts

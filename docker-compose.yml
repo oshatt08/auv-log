@@ -1,0 +1,12 @@
+services:
+  uav-viewer:
+    build: .
+    container_name: uav-viewer
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    volumes:
+      # Mount your flight logs directory into the container
+      - /disks/t1/logs:/logs:ro
+    environment:
+      - LOGS_DIR=/logs
