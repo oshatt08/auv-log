@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UAV Flight Log Viewer</title>
+    <meta name="description" content="Visualize FPV UAV flight logs on an interactive map." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                    <span>UAV Viewer</span>
+                </div>
+                <div class="header-actions">
+                    <button class="open-file-btn" id="openFileBtn" title="Open any CSV log file">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                        </svg>
+                        Open
+                    </button>
+                    <input type="file" id="fileInput" accept=".csv" style="display:none" />
+                    <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Color mode selector (map track coloring only) -->
+            <div class="color-mode-section">
+                <label class="section-label">Color Track By</label>
+                <div class="color-mode-tabs" id="colorModeTabs">
+                    <button class="tab active" data-mode="speed">Speed</button>
+                    <button class="tab" data-mode="altitude">Altitude</button>
+                    <button class="tab" data-mode="signal">Signal</button>
+                    <button class="tab" data-mode="battery">Battery</button>
+                </div>
+                <div class="gradient-bar">
+                    <span class="grad-low" id="gradLow">0</span>
+                    <div class="grad-colors" id="gradColors"></div>
+                    <span class="grad-high" id="gradHigh">100</span>
+                </div>
+            </div>
+
+            <!-- Drag hint -->
+            <div class="drag-hint">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Drop a CSV onto the map to open it
+            </div>
+        </aside>
+
+        <!-- Map area -->
+        <main class="map-container" id="mapContainer">
+            <div id="map"></div>
+
+            <!-- Stats panel -->
+            <div class="stats-panel" id="statsPanel" style="display:none;">
+                <div class="stats-header">
+                    <span id="statsTitle">Flight Info</span>
+                    <button class="close-btn" id="closeStats">✕</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon speed-icon">⚡</div>
+                        <div class="stat-info"><span class="stat-value" id="statMaxSpeed">—</span><span
+                                class="stat-label">Max Speed km/h</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon speed-icon">〜</div>
+                        <div class="stat-info"><span class="stat-value" id="statAvgSpeed">—</span><span
+                                class="stat-label">Avg Speed km/h</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon alt-icon">▲</div>
+                        <div class="stat-info"><span class="stat-value" id="statMaxAlt">—</span><span
+                                class="stat-label">Max Altitude m</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon alt-icon">▼</div>
+                        <div class="stat-info"><span class="stat-value" id="statMinAlt">—</span><span
+                                class="stat-label">Min Altitude m</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon dist-icon">↔</div>
+                        <div class="stat-info"><span class="stat-value" id="statDist">—</span><span
+                                class="stat-label">Distance km</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon time-icon">⏱</div>
+                        <div class="stat-info"><span class="stat-value" id="statDuration">—</span><span
+                                class="stat-label">Duration</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon pts-icon">◉</div>
+                        <div class="stat-info"><span class="stat-value" id="statPoints">—</span><span
+                                class="stat-label">Data Points</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon alt-icon">≈</div>
+                        <div class="stat-info"><span class="stat-value" id="statAvgAlt">—</span><span
+                                class="stat-label">Avg Altitude m</span></div>
+                    </div>
+                </div>
+
+                <!-- Show on Map button -->
+                <button id="showMapBtn" class="show-map-btn" style="display:none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                    </svg>
+                    Show on Map
+                </button>
+
+                <!-- Chart — scoped to its own container with unique id -->
+                <div class="charts-section">
+                    <div class="chart-tabs" id="chartTabs">
+                        <button class="chart-tab active" data-chart="speed">Speed</button>
+                        <button class="chart-tab" data-chart="altitude">Altitude</button>
+                        <button class="chart-tab" data-chart="battery">Battery</button>
+                        <button class="chart-tab" data-chart="signal">Signal</button>
+                    </div>
+                    <canvas id="flightChart" width="340" height="130"></canvas>
+                </div>
+            </div>
+
+            <!-- Hover tooltip -->
+            <div class="map-tooltip" id="mapTooltip" style="display:none;">
+                <div class="tooltip-row"><span>🛰 GPS</span><span id="ttGPS">—</span></div>
+                <div class="tooltip-row"><span>⚡ Speed</span><span id="ttSpd">—</span></div>
+                <div class="tooltip-row"><span>▲ Alt</span><span id="ttAlt">—</span></div>
+                <div class="tooltip-row"><span>↑↓ VSpd</span><span id="ttVSpd">—</span></div>
+                <div class="tooltip-row"><span>🧭 Hdg</span><span id="ttHdg">—</span></div>
+                <div class="tooltip-row"><span>⏱ Time</span><span id="ttTime">—</span></div>
+                <div class="tooltip-row"><span>🔋 Bat</span><span id="ttBat">—</span></div>
+                <div class="tooltip-row"><span>📡 Link</span><span id="ttLink">—</span></div>
+                <div class="tooltip-row"><span>✈ Mode</span><span id="ttFM">—</span></div>
+            </div>
+
+            <!-- Loading overlay -->
+            <div class="map-loading" id="mapLoading" style="display:none;">
+                <div class="spinner"></div>
+                <span id="loadingText">Loading…</span>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
