@@ -44,7 +44,8 @@ function initMap() {
         requestAnimationFrame(() => { hoverRafPending = false; doHover(e.latlng); });
     });
     map.on('click', () => { document.getElementById('mapTooltip').style.display = 'none'; });
-    map.on('moveend zoomend resize', redrawCanvas);
+    // Redraw on every pan frame so the track stays locked to the tiles
+    map.on('move zoom resize', redrawCanvas);
 }
 
 function doHover(latlng) {
@@ -57,11 +58,15 @@ function doHover(latlng) {
 }
 
 // ── Canvas overlay ────────────────────────────────────────────────────────────
+// Canvas lives in the Leaflet container div — NOT inside overlayPane.
+// overlayPane gets CSS-transformed during panning, which would shift the drawn
+// track. Placing the canvas directly in the container and using
+// latLngToContainerPoint keeps it firmly locked to viewport coordinates.
 function createCanvasOverlay() {
     if (canvasOverlay) canvasOverlay.remove();
     const c = document.createElement('canvas');
     c.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;z-index:400;';
-    map.getPane('overlayPane').appendChild(c);
+    map.getContainer().appendChild(c);
     canvasOverlay = c;
 }
 
@@ -94,9 +99,8 @@ function redrawCanvas() {
 }
 
 function latlonToPx(lat, lon) {
-    const off = map.containerPointToLayerPoint([0, 0]);
-    const p = map.latLngToLayerPoint([lat, lon]);
-    return { x: p.x - off.x, y: p.y - off.y };
+    // containerPoint = stable viewport coords, correct when canvas is in the container div
+    return map.latLngToContainerPoint([lat, lon]);
 }
 function drawDot(ctx, p, color) {
     const px = latlonToPx(p.lat, p.lon);
